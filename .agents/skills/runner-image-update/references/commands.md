@@ -130,6 +130,33 @@ nohup zsh -lc "podman build --pull=always --platform linux/amd64 \
 Check the digests with the GHCR API loop in §3a. kubectl over a non-interactive ssh
 needs `export KUBECONFIG=$HOME/.kube/config` (it is only set in the interactive rc).
 
+### §3c Pre-pull on both runner hosts
+
+Run this after the GHCR digests are confirmed. It pulls through kubelet with a
+one-shot pod, because `sudo k3s crictl pull` needs a password on ws4090. The
+printed digest must equal the one from §3a.
+
+```bash
+for h in 10.1.106.109 10.1.106.110; do
+  echo "== $h"
+  ssh -J imta@140.112.106.11 imta@$h '
+    export KUBECONFIG=$HOME/.kube/config
+    img=ghcr.io/ntuim-imta/gha-runner:go1.27-node26
+    kubectl -n default run gha-runner-prepull --image=$img --image-pull-policy=Always \
+      --restart=Never --command -- true \
+      && kubectl -n default wait pod/gha-runner-prepull \
+           --for=jsonpath="{.status.phase}"=Succeeded --timeout=20m
+    rc=$?
+    kubectl -n default get pod gha-runner-prepull \
+      -o jsonpath="{.status.containerStatuses[0].imageID}{\"\n\"}"
+    kubectl -n default delete pod gha-runner-prepull --wait=false
+    exit $rc'
+done
+```
+
+If a run is interrupted, delete the leftover `gha-runner-prepull` pod before the next
+attempt; `kubectl run` refuses to reuse the name.
+
 ## §4 Update the consumer repos
 
 Per repo, the files that carry toolchain versions:

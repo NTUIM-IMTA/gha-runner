@@ -53,8 +53,11 @@ CI is unavailable (`references/commands.md` §3b).
 4. **Commit and push to `main`** (§3). The push starts the build. Watch the run, then
    confirm both tags on GHCR carry the new digest.
 5. **Roll out.** If the floating tag changed, update `values.yaml` and run the
-   `helm upgrade` from README "Tuning knobs". If only the content changed there is
-   nothing to do: `imagePullPolicy: Always` and ephemeral pods pick it up on the next job.
+   `helm upgrade` from README "Tuning knobs". Either way, pre-pull the new image on
+   both runner hosts (§3c) right after the GHCR digests check out. The pods use
+   `imagePullPolicy: Always`, so without a pre-pull the first burst of jobs makes
+   every new pod download the ~1 GB image from GHCR at once, and CI sits in
+   `PodInitializing` for about 10 minutes.
 6. **Update the consumers** (§4): `go-version`, `node-version`, pnpm `version`,
    golangci-lint `version` and every `uses:` from steps 1–2. All five repos pin
    `crazy-max/ghaction-github-runtime` and `rjstone/discord-webhook-notify` by SHA with
@@ -66,7 +69,8 @@ CI is unavailable (`references/commands.md` §3b).
    the seed list.
 
 **Done when** the `Build runner image` run for the pushed commit succeeded, both GHCR
-tags show the same new digest, the AutoscalingRunnerSet image equals the floating tag
+tags show the same new digest, the pre-pull on both hosts reported that digest, the
+AutoscalingRunnerSet image equals the floating tag
 in `values.yaml`, and the seed list on `main` matches what the consumers pin (all five
 consumer CI runs green, every action SHA in their logs present in the seed list).
 

@@ -33,6 +33,11 @@ template:
       ## startup cost stays independent of cache size.
       - name: init-gha-cache
         image: ghcr.io/ntuim-imta/gha-runner:go1.27-node26
+        ## [delta] Same pull policy as the runner container. With the default
+        ## IfNotPresent, an image rebuilt under the same floating tag leaves the
+        ## init containers on the stale local copy while the runner pulls the
+        ## new one, so one pod mixes two image versions.
+        imagePullPolicy: Always
         securityContext:
           runAsUser: 0
         command: ["sh", "-c"]
@@ -48,6 +53,9 @@ template:
             mountPath: /opt/gha-cache
       - name: init-dind-externals
         image: ghcr.io/ntuim-imta/gha-runner:go1.27-node26
+        ## [delta] Always, like init-gha-cache: the externals copied here must
+        ## come from the same image version as the runner that uses them.
+        imagePullPolicy: Always
         command: ["cp"]
         args: ["-r", "/home/runner/externals/.", "/home/runner/tmpDir/"]
         volumeMounts:

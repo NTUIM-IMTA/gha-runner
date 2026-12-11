@@ -62,7 +62,10 @@ docker buildx build go1.27-node26 \
 
 The floating tag (`go1.27-node26`) is what `values.yaml` pins. With
 `imagePullPolicy: Always`, re-pushing the same tag goes live on the next job
-with no helm change.
+with no helm change. Pre-pull it on both runner hosts right after the push
+(`.agents/skills/runner-image-update/references/commands.md` §3c); otherwise
+the first burst of jobs downloads the ~1 GB image into every new pod at once
+and waits about 10 minutes in `PodInitializing`.
 
 ## Bumping Go / Node
 
