@@ -40,4 +40,4 @@ jobs:
           provenance: false
           tags: |
             ghcr.io/ntuim-imta/verdaccio-s3:7.x-next
-            ghcr.io/ntuim-imta/verdaccio-s3:7.1.1-s3plugin12.1.3
+            ghcr.io/ntuim-imta/verdaccio-s3:7.1.3-s3plugin12.1.3

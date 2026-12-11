@@ -95,7 +95,7 @@ docker buildx build verdaccio \
   --platform linux/amd64 \
   --provenance=false \
   -t ghcr.io/ntuim-imta/verdaccio-s3:7.x-next \
-  -t ghcr.io/ntuim-imta/verdaccio-s3:7.1.1-s3plugin12.1.3 \
+  -t ghcr.io/ntuim-imta/verdaccio-s3:7.1.3-s3plugin12.1.3 \
   --push
 ```
 
@@ -113,8 +113,8 @@ push the new versioned tag plus the floating tag, then restart the pod:
 ```bash
 podman build --pull=always --platform linux/amd64 \
   -t ghcr.io/ntuim-imta/verdaccio-s3:7.x-next \
-  -t ghcr.io/ntuim-imta/verdaccio-s3:7.1.1-s3plugin12.1.3 verdaccio
-podman push ghcr.io/ntuim-imta/verdaccio-s3:7.1.1-s3plugin12.1.3
+  -t ghcr.io/ntuim-imta/verdaccio-s3:7.1.3-s3plugin12.1.3 verdaccio
+podman push ghcr.io/ntuim-imta/verdaccio-s3:7.1.3-s3plugin12.1.3
 podman push ghcr.io/ntuim-imta/verdaccio-s3:7.x-next
 kubectl -n verdaccio rollout restart deploy/verdaccio
 ```

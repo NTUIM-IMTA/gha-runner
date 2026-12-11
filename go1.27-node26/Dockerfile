@@ -17,9 +17,9 @@ LABEL org.opencontainers.image.source=https://github.com/NTUIM-IMTA/gha-runner
 #   https://raw.githubusercontent.com/actions/go-versions/main/versions-manifest.json
 #   https://raw.githubusercontent.com/actions/node-versions/main/versions-manifest.json
 #   https://raw.githubusercontent.com/actions/python-versions/main/versions-manifest.json
-ARG GO_VERSION=1.27.4
-ARG NODE_VERSION=26.13.1
-ARG PYTHON_VERSION=3.14.10
+ARG GO_VERSION=1.27.5
+ARG NODE_VERSION=26.15.0
+ARG PYTHON_VERSION=3.14.11
 
 # Self-hosted runners default RUNNER_TOOL_CACHE to ~/_work/_tool (ephemeral).
 # Point it at the persistent toolcache we pre-seed below so setup-go /
@@ -130,7 +130,7 @@ RUN set -eux; \
     # actions/setup-go@v7
     seed actions/setup-go d8cbb8045d7f43706b9177cceb36c1f91a6644d5; \
     # actions/setup-node@v7
-    seed actions/setup-node 949feb2413d6458794dcd2491c4babbbce0c15c1; \
+    seed actions/setup-node 8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce; \
     # actions/upload-artifact@v7
     seed actions/upload-artifact cf430e030ddbb5b0abf93d22962f4752f3646cd9; \
     # actions/setup-python@v7
@@ -145,12 +145,14 @@ RUN set -eux; \
     seed docker/login-action 8aa5831fb8d48d8f76594c7ddde61ae58019f550; \
     # docker/metadata-action@v6
     seed docker/metadata-action dc802804100637a589fabce1cb79ff13a1411302; \
-    # crazy-max/ghaction-github-runtime@v4 (also SHA-pinned to this commit in ws-management)
-    seed crazy-max/ghaction-github-runtime 04d248b84655b509d8c44dc1d6f990c879747487; \
+    # docker/build-push-action@v7 (consumers' build-image workflows)
+    seed docker/build-push-action c3c9e263c25d99ce0380d002d59b67737d91b0dc; \
+    # crazy-max/ghaction-github-runtime@v4 (v4.1.0; also SHA-pinned to this commit in all five consumers)
+    seed crazy-max/ghaction-github-runtime 878d8b7a6623bf7103d29f99dc61bf060c1253a5; \
     # actions/delete-package-versions@v5 (Delete-Old-Packages workflow)
     seed actions/delete-package-versions e5bc658cc4c965c472efe991f8beea3981499c55; \
-    # rjstone/discord-webhook-notify@v2 (v2.3.1; also SHA-pinned in ws-management)
-    seed rjstone/discord-webhook-notify 132f73d6641aefdf9e0a1612c8a0ff237b9590d2; \
+    # rjstone/discord-webhook-notify v2.3.2 (SHA-pinned to this commit in all five consumers)
+    seed rjstone/discord-webhook-notify f158e0b66f8a590c00711fa246fbcc9b32775680; \
     chown -R runner:runner "$ACTIONS_RUNNER_ACTION_ARCHIVE_CACHE"
 
 # 4) System libraries for Playwright's chromium, so the consumer e2e jobs can

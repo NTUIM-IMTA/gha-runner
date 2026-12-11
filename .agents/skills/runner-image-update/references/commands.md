@@ -41,7 +41,7 @@ grep -rhoE 'uses: *[^ ]+' */.github/workflows/*.y*ml | sed 's/uses: *//' | sort 
 for a in actions/checkout actions/setup-go actions/setup-node actions/upload-artifact \
          actions/setup-python actions/delete-package-versions pnpm/action-setup \
          golangci/golangci-lint-action docker/setup-buildx-action docker/login-action \
-         docker/metadata-action crazy-max/ghaction-github-runtime rjstone/discord-webhook-notify; do
+         docker/metadata-action docker/build-push-action crazy-max/ghaction-github-runtime rjstone/discord-webhook-notify; do
   latest=$(gh api "repos/$a/tags?per_page=100" \
     --jq '[.[].name | select(test("^v[0-9]+(\\.[0-9]+)*$"))] | sort_by(sub("^v";"") | split(".") | map(tonumber)) | last')
   major=${latest%%.*}
@@ -83,7 +83,7 @@ gh run watch "$run" -R NTUIM-IMTA/gha-runner --exit-status
 
 # Both tags must report the same, new digest (public package, anonymous token)
 TOK=$(curl -s "https://ghcr.io/token?scope=repository:ntuim-imta/gha-runner:pull" | jq -r .token)
-for t in go1.27-node26 go1.27.4-node26.13.1; do
+for t in go1.27-node26 go1.27.5-node26.15.0; do
   printf '%s ' "$t"
   curl -sI -H "Authorization: Bearer $TOK" \
     -H 'Accept: application/vnd.oci.image.index.v1+json, application/vnd.oci.image.manifest.v1+json, application/vnd.docker.distribution.manifest.v2+json' \
