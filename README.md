@@ -134,6 +134,8 @@ step and use the values changes in step 6:
 
 ```bash
 kubectl apply -f seaweedfs/seaweedfs.yaml
+# On ws4090 (10.1.106.110), whose bound 200Gi claim cannot change, skip the PVC:
+#   python3 -c 'import yaml; print(yaml.safe_dump_all(d for d in yaml.safe_load_all(open("seaweedfs/seaweedfs.yaml")) if d and d["kind"] != "PersistentVolumeClaim"))' | kubectl apply -f -
 kubectl apply -f seaweedfs/cache-gc-cronjob.yaml
 kubectl -n seaweedfs rollout status deploy/seaweedfs
 kubectl apply -f athens/athens.yaml
