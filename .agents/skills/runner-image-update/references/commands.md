@@ -15,9 +15,9 @@ curl -fsSL https://raw.githubusercontent.com/actions/go-versions/main/versions-m
 curl -fsSL https://raw.githubusercontent.com/actions/node-versions/main/versions-manifest.json \
   | jq -r '[.[] | select(.version|startswith("26."))][0].version'
 
-# Python: newest patch of the minor the consumer pins (3.14 today)
+# Python: newest patch of the minor the consumer pins (3.15 today)
 curl -fsSL https://raw.githubusercontent.com/actions/python-versions/main/versions-manifest.json \
-  | jq -r '[.[] | select(.version|startswith("3.14."))][0].version'
+  | jq -r '[.[] | select(.version|startswith("3.15."))][0].version'
 
 # pnpm
 npm view pnpm version
@@ -45,6 +45,8 @@ for a in actions/checkout actions/setup-go actions/setup-node actions/upload-art
   latest=$(gh api "repos/$a/tags?per_page=100" \
     --jq '[.[].name | select(test("^v[0-9]+(\\.[0-9]+)*$"))] | sort_by(sub("^v";"") | split(".") | map(tonumber)) | last')
   major=${latest%%.*}
+  # golangci-lint-action has no floating v10 tag yet: use the exact release tag
+  gh api "repos/$a/commits/$major" --silent 2>/dev/null || major=$latest
   echo "$a $latest $major $(gh api "repos/$a/commits/$major" --jq .sha)"
 done
 
@@ -59,6 +61,10 @@ The runner caches action tarballs by the SHA a tag resolves to at job time, so t
 seed list must use the SHA of the **major** tag (`v7`), which is what workflows
 reference. A major tag moves on every minor/patch release of the action, so a seed
 can go stale without any consumer change.
+
+Exception: `golangci/golangci-lint-action` has no floating `v10` tag yet, so the
+consumers reference `@v10.0.0` and the seed holds that tag's commit. Move both to
+`@v10` once the tag exists.
 
 All five consumers pin `crazy-max/ghaction-github-runtime` and
 `rjstone/discord-webhook-notify` by SHA (`@<sha> # vX.Y.Z — pinned: <reason>`),
@@ -83,7 +89,7 @@ gh run watch "$run" -R NTUIM-IMTA/gha-runner --exit-status
 
 # Both tags must report the same, new digest (public package, anonymous token)
 TOK=$(curl -s "https://ghcr.io/token?scope=repository:ntuim-imta/gha-runner:pull" | jq -r .token)
-for t in go1.27-node26 go1.27.5-node26.15.0; do
+for t in go1.27-node26 go1.27.5-node26.15.1; do
   printf '%s ' "$t"
   curl -sI -H "Authorization: Bearer $TOK" \
     -H 'Accept: application/vnd.oci.image.index.v1+json, application/vnd.oci.image.manifest.v1+json, application/vnd.docker.distribution.manifest.v2+json' \

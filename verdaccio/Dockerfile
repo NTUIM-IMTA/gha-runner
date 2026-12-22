@@ -19,13 +19,13 @@ FROM node:lts-alpine AS builder
 RUN mkdir -p /verdaccio/plugins \
  && cd /verdaccio/plugins \
  && npm install --install-strategy=shallow --no-bin-links --omit=optional \
-      verdaccio-aws-s3-storage@^12.1.2
+      verdaccio-aws-s3-storage@12.1.3
 
 # 2) Bake it into Verdaccio. The plugin loader looks under /verdaccio/plugins
 #    (the default `plugins` dir) for a folder named verdaccio-<store-key>, so the
 #    plugin must sit there directly. Its dependencies (@aws-sdk/*, …) ride along
 #    as a sibling node_modules so the plugin's require() calls resolve.
-FROM docker.io/verdaccio/verdaccio:7.1.3@sha256:f11a75a4fbdcde2fc515b7e8ab77ce0d18844788ee2988dd7c374322c49b3750
+FROM docker.io/verdaccio/verdaccio:7.2.0@sha256:246ec50392b5c89f78fd1b8670d047d264ee1ea392963b1b970309e57ece8b5a
 # Links the GHCR package to this repo (same convention as the runner image).
 LABEL org.opencontainers.image.source=https://github.com/NTUIM-IMTA/gha-runner
 COPY --chown=10001:root --from=builder \

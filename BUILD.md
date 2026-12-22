@@ -98,7 +98,7 @@ docker buildx build verdaccio \
   --platform linux/amd64 \
   --provenance=false \
   -t ghcr.io/ntuim-imta/verdaccio-s3:7.x-next \
-  -t ghcr.io/ntuim-imta/verdaccio-s3:7.1.3-s3plugin12.1.3 \
+  -t ghcr.io/ntuim-imta/verdaccio-s3:7.2.0-s3plugin12.1.3 \
   --push
 ```
 
@@ -110,17 +110,25 @@ then rebuild with the command above. Look up the current digest with
 `docker buildx imagetools inspect verdaccio/verdaccio:7.x-next`.
 
 On the build host `docker` is a podman shim without buildx. The existing
-immutable `7.x-next-s3plugin12.1.2` tag keeps the pre-update image; build and
-push the new versioned tag plus the floating tag, then restart the pod:
+versioned `7.1.3-s3plugin12.1.3` tag keeps the pre-update image; build and
+push the new versioned tag plus the floating tag, then restart the pods:
 
 ```bash
 podman build --pull=always --platform linux/amd64 \
   -t ghcr.io/ntuim-imta/verdaccio-s3:7.x-next \
-  -t ghcr.io/ntuim-imta/verdaccio-s3:7.1.3-s3plugin12.1.3 verdaccio
-podman push ghcr.io/ntuim-imta/verdaccio-s3:7.1.3-s3plugin12.1.3
+  -t ghcr.io/ntuim-imta/verdaccio-s3:7.2.0-s3plugin12.1.3 verdaccio
+podman push ghcr.io/ntuim-imta/verdaccio-s3:7.2.0-s3plugin12.1.3
 podman push ghcr.io/ntuim-imta/verdaccio-s3:7.x-next
 kubectl -n verdaccio rollout restart deploy/verdaccio
 ```
 
-Rollback tags on GHCR: `7.x-next-s3plugin12.1.1` (pre-fix),
-`7.x-next-s3plugin12.1.2` (pre-Verdaccio 7.0.0-next-7.30 image).
+Rollback tags on GHCR: `7.1.3-s3plugin12.1.3` (previous release),
+`7.1.1-s3plugin12.1.3` (the one before). **Clean up GHCR images** deletes all
+but the newest tagged version, so do not run it until the new image is verified.
+To roll back, point the floating tag at the old image and restart:
+
+```bash
+docker buildx imagetools create -t ghcr.io/ntuim-imta/verdaccio-s3:7.x-next \
+  ghcr.io/ntuim-imta/verdaccio-s3:7.1.3-s3plugin12.1.3
+kubectl -n verdaccio rollout restart deploy/verdaccio
+```

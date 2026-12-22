@@ -88,7 +88,7 @@ spec:
     spec:
       containers:
         - name: seaweedfs
-          image: chrislusf/seaweedfs:4.57
+          image: chrislusf/seaweedfs:4.59
           # All-in-one: master + volume + filer + S3 gateway in one process.
           args:
             - server

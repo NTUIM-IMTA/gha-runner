@@ -18,8 +18,8 @@ LABEL org.opencontainers.image.source=https://github.com/NTUIM-IMTA/gha-runner
 #   https://raw.githubusercontent.com/actions/node-versions/main/versions-manifest.json
 #   https://raw.githubusercontent.com/actions/python-versions/main/versions-manifest.json
 ARG GO_VERSION=1.27.5
-ARG NODE_VERSION=26.15.0
-ARG PYTHON_VERSION=3.14.11
+ARG NODE_VERSION=26.15.1
+ARG PYTHON_VERSION=3.15.3
 
 # Self-hosted runners default RUNNER_TOOL_CACHE to ~/_work/_tool (ephemeral).
 # Point it at the persistent toolcache we pre-seed below so setup-go /
@@ -137,8 +137,8 @@ RUN set -eux; \
     seed actions/setup-python 6d4fd22b20465ccc0f7354476588e8df7c9ca0e0; \
     # pnpm/action-setup@v6
     seed pnpm/action-setup 73e46992e05b19abd31f2f3c20e0e7370d762115; \
-    # golangci/golangci-lint-action@v9
-    seed golangci/golangci-lint-action ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a; \
+    # golangci/golangci-lint-action@v10.0.0 (no floating v10 tag yet)
+    seed golangci/golangci-lint-action 7ea8a6a1a5d2fe712d3dd4b2c555144a110eb5b6; \
     # docker/setup-buildx-action@v4
     seed docker/setup-buildx-action f87e5991a6d7451dcb8d9637bfbc97413f497069; \
     # docker/login-action@v4

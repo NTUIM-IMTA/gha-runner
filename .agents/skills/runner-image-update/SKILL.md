@@ -42,7 +42,8 @@ CI is unavailable (`references/commands.md` §3b).
    golangci-lint's release notes list support for it.
 2. **Resolve every action the consumers use** (§2): collect all `uses:` across the five
    repos' workflows, find the latest major tag of each and the commit that major tag
-   points to. Read the release notes of any major bump for runner requirements (base
+   points to (use the exact release tag when an action has no floating major tag;
+   see `references/commands.md` §2). Read the release notes of any major bump for runner requirements (base
    image is `actions-runner:latest`).
 3. **Edit the Dockerfile.** Set the `ARG` defaults and rewrite the step-3 `seed` list so
    it holds exactly the actions from step 2 with their SHAs, one `# owner/repo@vN`

@@ -211,8 +211,8 @@ Current repo configuration (versions from `values.yaml` and the runner Dockerfil
 | ARC controller and runner scale set charts | `0.15.1` |
 | Runner image | `ghcr.io/ntuim-imta/gha-runner:go1.27-node26` |
 | Go toolcache | `1.27.5` |
-| Node.js toolcache | `26.15.0` |
-| Python toolcache | `3.14.11` |
+| Node.js toolcache | `26.15.1` |
+| Python toolcache | `3.15.3` |
 
 Verdaccio runs three replicas with a rolling update (`maxUnavailable: 0`,
 `maxSurge: 1`) on each host. Its workers share metadata and tarballs in S3;
@@ -394,7 +394,7 @@ jobs:
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
-          node-version: "26.15.0" # matches the pre-seeded runner toolcache
+          node-version: "26.15.1" # matches the pre-seeded runner toolcache
           cache: false         # NPM_CONFIG_REGISTRY routes through Verdaccio
       - run: cd backend && go test -race -cover ./...
       - run: cd frontend && pnpm install --frozen-lockfile
@@ -605,7 +605,7 @@ SeaweedFS is `ClusterIP`-only; the trust boundary is the PVE firewall, same as
 the image registry.
 
 > **Caveats / migration.**
-> - **Verdaccio needs Verdaccio >= 7**; the custom image uses the stable `7.1.3`
+> - **Verdaccio needs Verdaccio >= 7**; the custom image uses the stable `7.2.0`
 >   release, pinned by digest. Build/push the custom image before applying
 >   ([BUILD.md](BUILD.md)).
 > - **Verify Athens' `source.zip` path** after cutover: it uses minio-go's
